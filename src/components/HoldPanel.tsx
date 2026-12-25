@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import { GameState, Hold, HoldAnswer } from '../../shared/types';
 import { cn } from '../lib/utils';
+import { colorOf, richText } from './names';
 import { Button, inputClass } from './ui';
 
 interface Props<K extends Hold['kind']> {
@@ -16,13 +17,14 @@ const Title = ({ children }: { children: ReactNode }) => <h2 className="font-ser
 function Deaths({ hold, game, answer }: Props<'deaths'>) {
   const [ids, setIds] = useState(hold.suggested);
   const name = nameIn(game);
+  const rich = richText(game.players);
   return (
     <>
       <Title>Who dies tonight?</Title>
       <ul className="text-sm text-slate-300">
-        {hold.choices.map(c => <li key={c.playerId}>{name(c.playerId)} ({c.role}) chose {c.chose.map(name).join(' and ')}.</li>)}
+        {hold.choices.map(c => <li key={c.playerId}>{rich(`${name(c.playerId)} (${c.role}) chose ${c.chose.map(name).join(' and ')}.`)}</li>)}
       </ul>
-      {hold.note && <p className="text-sm text-amber-300">{hold.note}</p>}
+      {hold.note && <p className="text-sm text-amber-300">{rich(hold.note)}</p>}
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {game.players.filter(p => p.isAlive).map(p => (
           <label key={p.id} className="flex items-center gap-1.5 text-sm text-slate-200">
@@ -30,7 +32,7 @@ function Deaths({ hold, game, answer }: Props<'deaths'>) {
               type="checkbox" className="accent-rose-600" checked={ids.includes(p.id)}
               onChange={e => setIds(e.target.checked ? [...ids, p.id] : ids.filter(id => id !== p.id))}
             />
-            {p.name}
+            <b style={{ color: colorOf(game.players, p.id) }}>{p.name}</b>
           </label>
         ))}
       </div>
@@ -42,13 +44,14 @@ function Deaths({ hold, game, answer }: Props<'deaths'>) {
 function NightInfo({ hold, game, answer }: Props<'nightInfo'>) {
   const [texts, setTexts] = useState(() => Object.fromEntries(hold.drafts.map(d => [d.playerId, d.text])));
   const name = nameIn(game);
+  const rich = richText(game.players);
   return (
     <>
       <Title>What do they learn tonight?</Title>
       <p className="text-sm text-slate-400">Each draft is the true answer. Change any of them. An empty message is not sent.</p>
       {hold.drafts.map(d => (
         <label key={d.playerId} className="block text-sm text-slate-200">
-          {name(d.playerId)}, {d.role}{d.chose.length > 0 && ` (chose ${d.chose.map(name).join(' and ')})`}
+          {rich(`${name(d.playerId)}, ${d.role}${d.chose.length ? ` (chose ${d.chose.map(name).join(' and ')})` : ''}`)}
           {d.warning && <span className="block text-xs text-amber-300">{d.warning}</span>}
           <textarea
             rows={2} className={`${inputClass} mt-1`} value={texts[d.playerId]}
@@ -63,13 +66,14 @@ function NightInfo({ hold, game, answer }: Props<'nightInfo'>) {
 
 function Ruling({ hold, game, answer }: Props<'virgin' | 'slayer'>) {
   const name = nameIn(game);
+  const rich = richText(game.players);
   const [title, yes, no] = hold.kind === 'virgin'
     ? [`${name(hold.nominator)} nominated the Virgin, ${name(hold.nominee)}`, `Execute ${name(hold.nominator)}`, 'No effect, go to the vote']
     : [`${name(hold.shooter)} claims Slayer and shoots ${name(hold.target)}`, `${name(hold.target)} dies`, 'Nothing happens'];
   return (
     <>
-      <Title>{title}</Title>
-      <p className="text-sm text-amber-300">{hold.note}</p>
+      <Title>{rich(title)}</Title>
+      <p className="text-sm text-amber-300">{rich(hold.note)}</p>
       <div className="flex flex-wrap gap-2">
         <Button primary={hold.suggested} onClick={() => answer({ kind: hold.kind, yes: true })}>{yes}</Button>
         <Button primary={!hold.suggested} onClick={() => answer({ kind: hold.kind, yes: false })}>{no}</Button>
@@ -83,7 +87,7 @@ function Execution({ hold, game, answer }: Props<'execution'>) {
   return (
     <>
       <Title>The day is ending</Title>
-      <p className="text-sm text-slate-300">{hold.note}</p>
+      <p className="text-sm text-slate-300">{richText(game.players)(hold.note)}</p>
       <div className="flex flex-wrap gap-2">
         <select className={cn(inputClass, 'w-auto')} aria-label="Who is executed" value={id} onChange={e => setId(e.target.value)}>
           <option value="">Nobody</option>

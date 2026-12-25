@@ -3,6 +3,7 @@ import { Send } from 'lucide-react';
 import { GameState, Player } from '../../shared/types';
 import { ALL_ROLES } from '../../shared/setup';
 import { Entry } from './Feed';
+import { colorOf, richText } from './names';
 import { Button, Field, inputClass } from './ui';
 
 interface Props {
@@ -19,7 +20,7 @@ export function PlayerPanel({ game, player, run }: Props) {
     run('message', { playerId: player.id, text, wantReply });
     setText('');
   };
-  const nameOf = (id: string) => game.players.find(p => p.id === id)?.name || '?';
+  const rich = richText(game.players);
   const entries = game.log.filter(e => e.from === player.id || e.to.includes(player.id)).reverse();
 
   const flag = (key: 'isAlive' | 'hasGhostVote' | 'poisoned' | 'protected' | 'redHerring', label: string) => (
@@ -37,7 +38,7 @@ export function PlayerPanel({ game, player, run }: Props) {
 
   return (
     <div className="space-y-4">
-      <h2 className="font-serif text-lg font-bold text-slate-100">{player.name}</h2>
+      <h2 className="font-serif text-lg font-bold" style={{ color: colorOf(game.players, player.id) }}>{player.name}</h2>
 
       <div className="space-y-2">
         <textarea
@@ -67,8 +68,8 @@ export function PlayerPanel({ game, player, run }: Props) {
       </Field>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-300">What {player.name} said, noted and heard, newest first</h3>
-        <ol className="space-y-3">{entries.map(entry => <Entry key={entry.id} entry={entry} nameOf={nameOf} />)}</ol>
+        <h3 className="mb-2 text-sm font-semibold text-slate-300">What {rich(player.name)} said, noted and heard, newest first</h3>
+        <ol className="space-y-3">{entries.map(entry => <Entry key={entry.id} entry={entry} players={game.players} rich={rich} />)}</ol>
       </div>
     </div>
   );

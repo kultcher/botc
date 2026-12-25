@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { EntryKind, GameState, LogEntry } from '../../shared/types';
+import { Fragment, ReactNode, useEffect, useRef, useState } from 'react';
+import { EntryKind, GameState, LogEntry, Player } from '../../shared/types';
 import { cn } from '../lib/utils';
+import { colorOf, richText } from './names';
 
 const FILTERS: { label: string; kinds: EntryKind[] }[] = [
   { label: 'Everything', kinds: [] },
@@ -10,18 +11,26 @@ const FILTERS: { label: string; kinds: EntryKind[] }[] = [
   { label: 'Storyteller', kinds: ['storyteller', 'night', 'question', 'unheard'] },
 ];
 
+/** The text itself is in the speaker's color. */
 const STYLES: Record<EntryKind, string> = {
   system: 'text-slate-400',
-  public: 'text-slate-100',
-  whisper: 'border-l-2 border-violet-500 pl-3 text-violet-100',
+  public: '',
+  whisper: 'border-l-2 border-violet-500 pl-3',
   storyteller: 'border-l-2 border-amber-500 pl-3 text-amber-100',
-  night: 'border-l-2 border-indigo-500 pl-3 text-indigo-200',
-  note: 'border-l-2 border-slate-700 pl-3 italic text-slate-400',
-  unheard: 'border-l-2 border-slate-700 pl-3 text-slate-400',
-  question: 'border-l-2 border-amber-500 pl-3 text-amber-300',
+  night: 'border-l-2 border-indigo-500 pl-3',
+  note: 'border-l-2 border-slate-700 pl-3 italic',
+  unheard: 'border-l-2 border-dashed border-slate-600 pl-3',
+  question: 'border-l-2 border-amber-500 pl-3',
 };
 
-export function Entry({ entry, nameOf }: { entry: LogEntry; nameOf: (id: string) => string }) {
+interface EntryProps {
+  entry: LogEntry;
+  players: Player[];
+  rich: (text: string) => ReactNode;
+}
+
+export function Entry({ entry, players, rich }: EntryProps) {
+  const nameOf = (id: string) => players.find(p => p.id === id)?.name || '?';
   const speaker = entry.from && nameOf(entry.from);
   const listeners = entry.to.map(nameOf).join(', ');
   const headings: Record<EntryKind, string> = {
@@ -35,25 +44,28 @@ export function Entry({ entry, nameOf }: { entry: LogEntry; nameOf: (id: string)
     question: `${speaker} asks you`,
   };
   return (
-    <li className={cn('whitespace-pre-wrap text-sm leading-relaxed', STYLES[entry.kind])}>
-      {headings[entry.kind] && <span className="block text-xs font-semibold not-italic text-slate-400">{headings[entry.kind]}</span>}
-      {entry.text}
+    <li className={cn('whitespace-pre-wrap text-sm leading-relaxed', STYLES[entry.kind])} style={{ color: colorOf(players, entry.from) }}>
+      {headings[entry.kind] && <span className="block text-xs font-semibold not-italic text-slate-400">{rich(headings[entry.kind])}</span>}
+      {rich(entry.text)}
     </li>
   );
 }
 
 export function Feed({ game }: { game: GameState }) {
   const [filter, setFilter] = useState(0);
+  const [people, setPeople] = useState<string[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   const { kinds } = FILTERS[filter];
-  const entries = game.log.filter(entry => !kinds.length || kinds.includes(entry.kind));
-  const nameOf = (id: string) => game.players.find(p => p.id === id)?.name || '?';
+  const entries = game.log.filter(entry =>
+    (!kinds.length || kinds.includes(entry.kind))
+    && (!people.length || people.some(id => entry.from === id || entry.to.includes(id))));
+  const rich = richText(game.players);
 
   // Follow the game, unless the reader has scrolled back.
   useEffect(() => {
     if (atEnd.current) list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [entries.length, filter, game.hold]);
+  }, [entries.length, filter, people, game.hold]);
 
   return (
     <section className="flex min-h-0 flex-1 flex-col" aria-label="Game log">
@@ -67,6 +79,22 @@ export function Feed({ game }: { game: GameState }) {
           </button>
         ))}
       </div>
+      <div role="group" aria-label="Only show messages to or from" className="flex flex-wrap items-center gap-1 border-b border-slate-800 px-2 py-1.5">
+        <span className="px-1 text-xs text-slate-400">To or from</span>
+        {game.players.map(p => {
+          const on = people.includes(p.id);
+          return (
+            <button
+              key={p.id} type="button" aria-pressed={on} style={{ color: colorOf(game.players, p.id) }}
+              onClick={() => setPeople(on ? people.filter(id => id !== p.id) : [...people, p.id])}
+              className={cn('rounded-full border px-2.5 py-0.5 text-xs font-bold', on ? 'border-current bg-slate-800' : 'border-slate-800 hover:border-slate-600')}
+            >
+              {p.name}
+            </button>
+          );
+        })}
+        {people.length > 0 && <button type="button" onClick={() => setPeople([])} className="px-2 py-0.5 text-xs text-slate-300 underline hover:text-white">Show everyone</button>}
+      </div>
       <div
         ref={list}
         className="min-h-0 flex-1 overflow-y-auto p-4"
@@ -76,10 +104,10 @@ export function Feed({ game }: { game: GameState }) {
           {entries.map((entry, i) => (
             <Fragment key={entry.id}>
               {entry.tag !== entries[i - 1]?.tag && <li className="border-b border-slate-800 pb-1 pt-4 font-serif text-lg text-slate-300">{entry.tag}</li>}
-              <Entry entry={entry} nameOf={nameOf} />
+              <Entry entry={entry} players={game.players} rich={rich} />
             </Fragment>
           ))}
-          {!entries.length && <li className="text-sm text-slate-400">Nothing here yet.</li>}
+          {!entries.length && <li className="text-sm text-slate-400">{people.length ? 'Nothing to or from the chosen players here.' : 'Nothing here yet.'}</li>}
         </ol>
       </div>
     </section>

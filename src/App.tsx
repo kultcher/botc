@@ -5,6 +5,7 @@ import { dealRoles } from '../shared/setup';
 import { send, useGame } from './api';
 import { Feed } from './components/Feed';
 import { HoldPanel } from './components/HoldPanel';
+import { richText } from './components/names';
 import { PlayerPanel } from './components/PlayerPanel';
 import { SettingsFields } from './components/SettingsFields';
 import { SetupPanel } from './components/SetupPanel';
@@ -63,7 +64,7 @@ export default function App() {
         <h1 className="flex items-center gap-2 text-lg font-medium text-rose-500"><BookOpen size={20} /> The Grimoire</h1>
         {!inSetup && (
           <>
-            <span role="status" className={game.hold ? 'text-sm font-semibold text-rose-300' : 'text-sm text-slate-300'}>{statusOf(game)}</span>
+            <span role="status" className={game.hold ? 'text-sm font-semibold text-rose-300' : 'text-sm text-slate-300'}>{richText(game.players)(statusOf(game))}</span>
             <div className="ml-auto flex flex-wrap items-center gap-3">
               <UsageMeter game={game} />
               {game.running && <Button disabled={game.pausing} onClick={() => run('pause')}><Pause size={14} /> Pause</Button>}
