@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ALL_ROLES, blankSeats, dealRoles, defaultSettings, setupProblem, TEAM_COUNTS, typeOf } from '../shared/setup';
+import { getRoleTips } from '../shared/roleTips';
 import { parseReply } from '../server/reply';
 
 test('every deal is a legal Trouble Brewing setup', () => {
@@ -27,4 +28,13 @@ test('replies are read even when wrapped in other text', () => {
   assert.deepEqual([reply?.message, reply?.target, reply?.vote], ['hi', ['Bob'], 'YES']);
   assert.equal(parseReply('I pass.'), null);
   assert.equal(parseReply('{broken}'), null);
+});
+
+test('every character gets tips for its team, and none are missing', () => {
+  for (const role of ALL_ROLES.filter(role => role !== 'Drunk')) {
+    const tips = getRoleTips(role);
+    assert.match(tips, new RegExp(`=== ${typeOf(role)!.toUpperCase()} TIPS ===`), role);
+    assert.match(tips, new RegExp(`=== ${role.toUpperCase()} TIPS ===`), role);
+    assert.doesNotMatch(tips, /undefined/);
+  }
 });
