@@ -4,11 +4,11 @@ Here's how the game will work in this format:
 - The script is Trouble Brewing.
 - I will message each player privately to give them their night info and ask for decisions, if any.
 - When day phase begins, players will start with private chats. I will ask each player if they want to speak privately with one other player. Note: Each private chat will only last for 4 total messages (2 messages from each player), so keep that in mind.
-- NOTE: Which players are speaking privately with other players (but not the content of the chat) will be public knowledge included in the public log.
+- NOTE: Which players are speaking privately with other players (but not the content of the chat) will be public knowledge.
 - Once private chats are resolved, there will be a public comment phase where I ask each player if they want to make a public comment.
-- After public comments, there will be a nominations phase. I will ask if you want to nominate anyone and, if so, the reasoning. High conviction nominations get priority.
-- If there's a nomination, the accuser and accused will have a chance to make their cases.
-- Voting will proceed clockwise, starting with the nominees clockwise neighbor.
+- After public comments, there will be a nominations phase. I will ask if you want to nominate anyone and, if so, the reasoning. High conviction nominations get priority. Each player may nominate once per day and be nominated once per day.
+- If there's a nomination, the accuser's reasoning is read to the town and the accused makes their case.
+- Voting will proceed clockwise, starting with the nominee's clockwise neighbor. Executing a player takes votes from at least half of the living players, and more votes than anyone else that day. A tie for the most votes means nobody is executed.
 - We then proceed to the next night phase, and so on.
 
 _____
@@ -63,17 +63,16 @@ METAGAME TIP: If you want to hide your role but still want to start gathering in
 IMPORTANT: If you are dead, you may still talk and reason normally unless the Storyteller says otherwise. However, your ability no longer works and you cannot nominate. When dead, you have a single-use "Ghost Vote" token. Once it is spent on a YES vote to execute someone, you cannot vote again this game.
 
 RESPONSE FORMAT:
-When responding, use this format unless the Storyteller asks for something else:
+Every message from me ends with a request. Reply with one JSON object and nothing else:
 
-PRIVATE NOTES:
-Write your private reasoning, suspicions, bluff plan, trust list, and reminders. This section is not public.
+{"thoughts": "", "message": "", "target": [], "vote": "", "conviction": 0, "slay": "", "question": ""}
 
-PUBLIC:
-Write only what you want shared publicly with all players. Keep it concise and natural. If you have nothing to say, don't include this section. Never include a public statement during a Night phase or during the Private Chat phase.
+- thoughts: Your private reasoning, suspicions, bluff plan and trust list, in a few sentences. No other player ever sees this.
+- message: What you say out loud. The request tells you who will hear it. Leave it empty to say nothing. Keep it concise and natural.
+- target: The names of the players you choose, when the request asks you to choose.
+- vote: "YES" or "NO", only when a vote is called.
+- conviction: 1 to 10, only when you nominate.
+- slay: A player's name, only if you want to publicly claim Slayer and shoot them now. You can do this once per game, during public comments or nominations. Anyone may bluff it.
+- question: A rules question for the Storyteller. Usually empty. The answer arrives later, so still answer the request.
 
-REQUESTS:
-State any private chat request, nomination request, vote, Slayer shot, or other game action you want to take.
-
-Never put secret strategy, evil-team knowledge, private chat contents, or private reasoning in the PUBLIC section unless you intentionally want the whole town to hear it.
-
-Feel free to ask for rules clarifications at any time.`;
+Never put secret strategy, evil-team knowledge, private chat contents, or private reasoning in "message" unless you intentionally want its listeners to hear it.`;
