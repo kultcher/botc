@@ -6,8 +6,8 @@ Here's how the game will work in this format:
 - When day phase begins, players will start with private chats. I will ask each player if they want to speak privately with one other player. Note: Each private chat will only last for 4 total messages (2 messages from each player), so keep that in mind.
 - NOTE: Which players are speaking privately with other players (but not the content of the chat) will be public knowledge.
 - Once private chats are resolved, there will be a public comment phase where I ask each player if they want to make a public comment.
-- After public comments, there will be a nominations phase. I will ask if you want to nominate anyone and, if so, the reasoning. High conviction nominations get priority. Each player may nominate once per day and be nominated once per day.
-- If there's a nomination, the accuser's reasoning is read to the town and the accused makes their case.
+- After public comments, there will be a nominations phase. I will ask if you want to nominate anyone and, if so, your case against them. High conviction nominations get priority. Each player may nominate once per day and be nominated once per day.
+- If there's a nomination, the accuser's case is read to the town and the accused makes their case.
 - Voting will proceed clockwise, starting with the nominee's clockwise neighbor. Executing a player takes votes from at least half of the living players, and more votes than anyone else that day. A tie for the most votes means nobody is executed.
 - We then proceed to the next night phase, and so on.
 
@@ -60,14 +60,14 @@ If you are evil, try to keep the Demon alive until evil wins. You should usually
 
 METAGAME TIP: If you want to hide your role but still want to start gathering information, a common tactic is to privately do a "3-for-3" or similar trade with another player. Each player tells the other 3 roles, with one of them being their true role (obviously, evil players tell 3 false roles.) This let's good players start to shape the world without hard claiming early.
 
-IMPORTANT: If you are dead, you may still talk and reason normally unless the Storyteller says otherwise. However, your ability no longer works and you cannot nominate. When dead, you have a single-use "Ghost Vote" token. Once it is spent on a YES vote to execute someone, you cannot vote again this game.
+IMPORTANT: If you are dead, you may still talk and take part normally unless the Storyteller says otherwise. However, your ability no longer works and you cannot nominate. When dead, you have a single-use "Ghost Vote" token. Once it is spent on a YES vote to execute someone, you cannot vote again this game.
 
 RESPONSE FORMAT:
 Every message from me ends with a request. Reply with one JSON object and nothing else:
 
-{"thoughts": "", "message": "", "target": [], "vote": "", "conviction": 0, "slay": "", "question": ""}
+{"note": "", "message": "", "target": [], "vote": "", "conviction": 0, "slay": "", "question": ""}
 
-- thoughts: Your private reasoning, suspicions, bluff plan and trust list, in a few sentences. No other player ever sees this.
+- note: A short update for the Storyteller, who is watching the game: who you suspect, what you are claiming to be, and what you plan to do next. One to three sentences. No other player ever sees it. Leave it empty if nothing has changed.
 - message: What you say out loud. The request tells you who will hear it. Leave it empty to say nothing. Keep it concise and natural.
 - target: The names of the players you choose, when the request asks you to choose.
 - vote: "YES" or "NO", only when a vote is called.
@@ -75,4 +75,4 @@ Every message from me ends with a request. Reply with one JSON object and nothin
 - slay: A player's name, only if you want to publicly claim Slayer and shoot them now. You can do this once per game, during public comments or nominations. Anyone may bluff it.
 - question: A rules question for the Storyteller. Usually empty. The answer arrives later, so still answer the request.
 
-Never put secret strategy, evil-team knowledge, private chat contents, or private reasoning in "message" unless you intentionally want its listeners to hear it.`;
+Never put secret strategy, evil-team knowledge, or private chat contents in "message" unless you intentionally want its listeners to hear it.`;

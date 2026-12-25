@@ -18,7 +18,7 @@ To see how a game flows without using any of your plan, set **Who plays** to **P
 - **Night:** who dies, and what each player learns. The app drafts the true answer and warns you when a player is drunk or poisoned.
 - **Day:** Virgin and Slayer rulings, the execution, and whether the game is over.
 
-At any point you can pause, message a player privately, announce something to the town, or change the Grimoire. The log shows every private chat and each player's thoughts.
+At any point you can pause, message a player privately, announce something to the town, or change the Grimoire. The log shows every private chat and the short notes players write to you about who they suspect and what they plan.
 
 ## Usage
 

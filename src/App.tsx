@@ -99,7 +99,7 @@ export default function App() {
           <aside className="max-h-[45vh] shrink-0 space-y-4 overflow-y-auto border-b border-slate-800 bg-slate-900/50 p-4 lg:max-h-none lg:w-96 lg:border-b-0 lg:border-r">
             <TownCircle game={game} selected={selected} onSelect={id => setSelected(id === selected ? '' : id)} />
             {player ? <PlayerPanel key={player.id} game={game} player={player} run={run} />
-              : <p className="text-center text-sm text-slate-400">Choose a player to message them, edit them or read their thoughts.</p>}
+              : <p className="text-center text-sm text-slate-400">Choose a player to message them, edit them or read their notes.</p>}
           </aside>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col">
             <Feed game={game} />

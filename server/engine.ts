@@ -63,6 +63,17 @@ export const emptyGame = (setup: GameSetup = newSetup()): GameState => ({
   usage: { turns: 0, inputTokens: 0, cachedTokens: 0, outputTokens: 0, apiEquivalentUsd: 0 },
 });
 
+/** The first thing a player is told. */
+export function welcome(player: Player, players: Player[]) {
+  const seating = players.map((p, i) => `${i + 1}. ${p.name}`).join('\n');
+  return [
+    `Welcome to Ravenswood Bluff. Your name is ${player.name}. Your character is the ${player.apparentCharacter}. You are ${alignmentOf(player.apparentCharacter).toLowerCase()}.`,
+    `Players sit in a clockwise circle in this order. The last player sits next to the first.\n${seating}`,
+    player.customInstructions && `Learnings from your past games:\n${player.customInstructions}`,
+    getRoleTips(player.apparentCharacter),
+  ].filter(Boolean).join('\n\n');
+}
+
 /**
  * Runs a game. Each player only ever receives what is put in their own inbox, so `tell`,
  * `announce` and `ask` are the only ways information reaches a player.
@@ -99,16 +110,7 @@ export class Game {
       herrings[Math.floor(this.random() * herrings.length)].redHerring = true;
     }
 
-    const seating = players.map((p, i) => `${i + 1}. ${p.name}`).join('\n');
-    players.forEach(p => {
-      const tips = getRoleTips(p.apparentCharacter);
-      p.inbox.push([
-        `Welcome to Ravenswood Bluff. Your name is ${p.name}. Your character is the ${p.apparentCharacter}. You are ${alignmentOf(p.apparentCharacter).toLowerCase()}.`,
-        `Players sit in a clockwise circle in this order. The last player sits next to the first.\n${seating}`,
-        p.customInstructions && `Learnings from your past games:\n${p.customInstructions}`,
-        tips,
-      ].filter(Boolean).join('\n\n'));
-    });
+    players.forEach(p => p.inbox.push(welcome(p, players)));
 
     const evil = players.filter(p => p.alignment === 'Evil');
     evil.forEach(p => {
@@ -664,8 +666,8 @@ export class Game {
         state.usage.inputTokens += result.inputTokens;
         state.usage.cachedTokens += result.cachedTokens;
         state.usage.outputTokens += result.outputTokens;
+        state.usage.apiEquivalentUsd += result.sessionCostUsd - player.costUsd;
         player.costUsd = result.sessionCostUsd;
-        state.usage.apiEquivalentUsd = state.players.reduce((sum, p) => sum + p.costUsd, 0);
 
         const reply = parseReply(result.text);
         const problem = this.replyProblem(reply, ask, options);
@@ -676,7 +678,7 @@ export class Game {
         if (!reply) throw new Error(`${player.name} did not answer in the expected format.`);
         if (problem) reply.target = [];
         reply.target = reply.target.slice(0, ask.count || 0);
-        if (reply.thoughts) this.record('thought', player.id, [], reply.thoughts);
+        if (reply.note) this.record('note', player.id, [], reply.note);
         if (reply.question) this.record('question', player.id, [], reply.question);
         return reply;
       } finally {

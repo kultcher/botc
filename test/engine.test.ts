@@ -78,10 +78,10 @@ test('whole games of random players finish', async () => {
   }
 });
 
-test('whispers, thoughts and night information reach only the players they are for', async () => {
+test('whispers, notes and night information reach only the players they are for', async () => {
   let serial = 0;
   const { backend, prompts } = scripted((player, { hint }) => ({
-    thoughts: `thought-${player}-${++serial}.`,
+    note: `note-${player}-${++serial}.`,
     message: `message-${player}-${++serial}.`,
     target: hint.options.filter(name => name !== player).slice(0, hint.count),
     vote: hint.kind === 'vote' ? 'NO' : '',
@@ -97,7 +97,7 @@ test('whispers, thoughts and night information reach only the players they are f
   const whispers = log.filter(e => e.kind === 'whisper');
   assert.ok(whispers.length > 4);
   whispers.forEach(e => assert.ok(seenBy(e.text).every(seer => seer === name(e.to[0])), e.text));
-  log.filter(e => e.kind === 'thought').forEach(e => assert.deepEqual(seenBy(e.text), []));
+  log.filter(e => e.kind === 'note').forEach(e => assert.deepEqual(seenBy(e.text), []));
   log.filter(e => e.kind === 'storyteller' && e.to.length).forEach(e =>
     assert.ok(seenBy(`tells you privately: ${e.text}`).every(seer => e.to.map(name).includes(seer)), e.text));
   assert.deepEqual(seenBy('Your character is the Imp'), ['Grace']);

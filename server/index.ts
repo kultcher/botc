@@ -5,6 +5,7 @@ import { claudeBackend } from './claude';
 import { Game } from './engine';
 import { practiceBackend } from './practice';
 import { Store } from './store';
+import { upgradeGame } from './upgrade';
 
 const PORT = Number(process.env.PORT || 3000);
 const dataDir = path.resolve(process.env.BOTC_DATA || 'data');
@@ -31,7 +32,7 @@ function publish() {
   }, 100);
 }
 
-const game = new Game(store.load(), { claude: claudeBackend(dataDir), practice: practiceBackend() }, publish);
+const game = new Game(upgradeGame(store.load()), { claude: claudeBackend(dataDir), practice: practiceBackend() }, publish);
 
 const commands: Record<string, (body: any) => unknown> = {
   start: body => game.start(body.setup),

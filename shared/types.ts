@@ -46,7 +46,7 @@ export interface Settings {
   turnLimit: number;
 }
 
-export type EntryKind = 'public' | 'system' | 'whisper' | 'storyteller' | 'thought' | 'question' | 'night';
+export type EntryKind = 'public' | 'system' | 'whisper' | 'storyteller' | 'note' | 'question' | 'night';
 
 export interface LogEntry {
   id: number;
@@ -110,7 +110,8 @@ export interface ChatPair {
 }
 
 export interface PlayerReply {
-  thoughts: string;
+  /** A short update for the Storyteller. No player sees it. */
+  note: string;
   message: string;
   target: string[];
   vote: '' | 'YES' | 'NO';

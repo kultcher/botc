@@ -24,7 +24,7 @@ export function practiceBackend(delayMs = 400, random: () => number = Math.rando
     }
     return {
       text: JSON.stringify({
-        thoughts: `(practice) My choice is ${target.join(', ') || 'nobody'}.`,
+        note: `(practice) My choice is ${target.join(', ') || 'nobody'}.`,
         message: pick(LINES),
         target,
         vote: hint.kind === 'vote' ? (random() < 0.55 ? 'YES' : 'NO') : '',

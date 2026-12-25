@@ -67,7 +67,7 @@ export function PlayerPanel({ game, player, run }: Props) {
       </Field>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-300">What {player.name} said, thought and heard, newest first</h3>
+        <h3 className="mb-2 text-sm font-semibold text-slate-300">What {player.name} said, noted and heard, newest first</h3>
         <ol className="space-y-3">{entries.map(entry => <Entry key={entry.id} entry={entry} nameOf={nameOf} />)}</ol>
       </div>
     </div>

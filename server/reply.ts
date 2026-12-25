@@ -16,7 +16,7 @@ export function parseReply(raw: string): PlayerReply | null {
   const vote = text(data.vote).toUpperCase();
   const target = Array.isArray(data.target) ? data.target : [data.target];
   return {
-    thoughts: text(data.thoughts),
+    note: text(data.note),
     message: text(data.message),
     target: target.map(text).filter(Boolean),
     vote: vote === 'YES' || vote === 'NO' ? vote : '',
