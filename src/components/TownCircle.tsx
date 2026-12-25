@@ -1,6 +1,6 @@
 import { GameState } from '../../shared/types';
 import { cn } from '../lib/utils';
-import { colorOf } from './names';
+import { colorOf, roleColor } from './names';
 
 export function TownCircle({ game, selected, onSelect }: { game: GameState; selected: string; onSelect: (id: string) => void }) {
   const { players } = game;
@@ -31,7 +31,7 @@ export function TownCircle({ game, selected, onSelect }: { game: GameState; sele
             )}
           >
             <span className={cn('max-w-full truncate text-xs font-bold', !p.isAlive && 'line-through')} style={{ color: colorOf(players, p.id) }}>{p.name}</span>
-            <span className="text-[10px] font-bold leading-tight text-slate-400">{p.character}</span>
+            <span className="text-[10px] font-bold leading-tight" style={{ color: roleColor(p.character) }}>{p.character}</span>
             <span className="text-[10px] leading-tight text-violet-300">{marks.filter(Boolean).join(', ')}</span>
           </button>
         );

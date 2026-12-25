@@ -11,16 +11,15 @@ const FILTERS: { label: string; kinds: EntryKind[] }[] = [
   { label: 'Storyteller', kinds: ['storyteller', 'night', 'question', 'unheard'] },
 ];
 
-/** The text itself is in the speaker's color. */
 const STYLES: Record<EntryKind, string> = {
   system: 'text-slate-400',
-  public: '',
-  whisper: 'border-l-2 border-violet-500 pl-3',
+  public: 'text-slate-100',
+  whisper: 'border-l-2 border-violet-500 pl-3 text-violet-100',
   storyteller: 'border-l-2 border-amber-500 pl-3 text-amber-100',
-  night: 'border-l-2 border-indigo-500 pl-3',
-  note: 'border-l-2 border-slate-700 pl-3 italic',
-  unheard: 'border-l-2 border-dashed border-slate-600 pl-3',
-  question: 'border-l-2 border-amber-500 pl-3',
+  night: 'border-l-2 border-indigo-500 pl-3 text-indigo-200',
+  note: 'border-l-2 border-slate-700 pl-3 italic text-slate-400',
+  unheard: 'border-l-2 border-dashed border-slate-600 pl-3 text-slate-400',
+  question: 'border-l-2 border-amber-500 pl-3 text-amber-300',
 };
 
 interface EntryProps {
@@ -44,7 +43,7 @@ export function Entry({ entry, players, rich }: EntryProps) {
     question: `${speaker} asks you`,
   };
   return (
-    <li className={cn('whitespace-pre-wrap text-sm leading-relaxed', STYLES[entry.kind])} style={{ color: colorOf(players, entry.from) }}>
+    <li className={cn('whitespace-pre-wrap text-sm leading-relaxed', STYLES[entry.kind])}>
       {headings[entry.kind] && <span className="block text-xs font-semibold not-italic text-slate-400">{rich(headings[entry.kind])}</span>}
       {rich(entry.text)}
     </li>
