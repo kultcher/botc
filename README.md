@@ -30,7 +30,7 @@ At any point you can pause, message a player privately, announce something to th
 
 ## How secrets stay secret
 
-Each player is a separate Claude Code session with no tools, files or connectors. It only receives what the game sends it: the rules, its own character, public events, and private messages addressed to it. Claude Code itself adds today's date and the email of the signed-in account, which it has no setting to turn off. The Storyteller page shows everything, so it only answers to this computer.
+Each player is a separate Claude Code session with no tools, files or connectors. It only receives what the game sends it: the rules, its own character, public events, and private messages addressed to it. Claude Code itself adds today's date and the email of the signed-in account, which it has no setting to turn off. Older versions also add the app's folder path and the Windows version (2.1.337 does, 2.1.358 doesn't). The Storyteller page shows everything, so it only answers to this computer.
 
 Games are saved in `data/`, so you can close the app and carry on later.
 

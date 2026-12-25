@@ -32,7 +32,7 @@ export function playerEnv(env = process.env): NodeJS.ProcessEnv {
   const keep = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN']);
   return {
     ...Object.fromEntries(Object.entries(env).filter(([name]) => keep.has(name) || !/^(ANTHROPIC_|CLAUDE)/i.test(name))),
-    // Leaves out the note about this computer and its folders. Not in the docs, so check it after Claude Code updates.
+    // Leaves out the note about this computer and its folders. Not in the docs. Works in 2.1.358, does nothing in 2.1.337.
     CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO: '1',
   };
 }
