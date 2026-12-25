@@ -19,7 +19,13 @@ function publish() {
   scheduled = true;
   setTimeout(() => {
     scheduled = false;
-    store.save(game.state);
+    try {
+      store.save(game.state);
+    } catch (error) {
+      // Sync and antivirus programs can hold the file for a moment. The game carries on in memory.
+      console.error(`Could not save the game, trying again: ${(error as Error).message}`);
+      setTimeout(publish, 1000);
+    }
     const event = `data: ${JSON.stringify(game.state)}\n\n`;
     listeners.forEach(res => res.write(event));
   }, 100);
