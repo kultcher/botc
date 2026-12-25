@@ -581,7 +581,9 @@ export class Game {
       const guest = guestOf(id);
       if (!guest || guestOf(guest) !== id || partner.has(id)) continue;
       pair(id, guest);
-      this.note(this.player(guest), `You and ${this.name(id)} invited each other, so the chat opens with their message instead of yours.`);
+      // Both invitations were written before either was read, so they are the chat's first two messages.
+      this.whisper(pairs[pairs.length - 1], guest, answers[guest].message);
+      [id, guest].forEach(each => this.note(this.player(each), `You and ${this.name(partner.get(each)!)} invited each other at the same moment, so both opening messages were delivered.`));
     }
     for (const id of order) {
       const guest = guestOf(id);

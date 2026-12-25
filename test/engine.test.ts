@@ -244,6 +244,7 @@ test('players who invite each other always talk, and lost messages are logged', 
     const { log } = game.state;
     assert.equal(log.filter(e => /are talking privately/.test(e.text)).length, 1, `seed ${seed}`);
     assert.ok(log.some(e => /^(Alice and Bob|Bob and Alice) are talking/.test(e.text)));
+    assert.deepEqual(log.filter(e => e.kind === 'whisper').map(e => e.text).sort(), ['from Alice', 'from Bob']);
     const unheard = log.filter(e => e.kind === 'unheard');
     assert.deepEqual(unheard.map(e => e.from).sort(), [idOf('Charlie'), idOf('Dave'), idOf('Eve')]);
     const undelivered = (name: string) => prompts[name].some(prompt => prompt.includes('was not delivered'));
