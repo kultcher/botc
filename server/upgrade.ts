@@ -49,6 +49,7 @@ function recall(entry: LogEntry, player: Player, players: Player[]): string[] {
       return to.includes(player.id) ? [`The Storyteller tells you privately: ${text}`] : [];
     case 'question': return mine ? [`You asked the Storyteller: "${text}"`] : [];
     case 'night': return mine ? [`Your night choice: ${text}`] : [];
-    case 'note': return [];
+    case 'note':
+    case 'unheard': return [];
   }
 }

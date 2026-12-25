@@ -228,3 +228,25 @@ test('an Imp who kills themselves passes the Demon to a Minion', async () => {
   assert.equal(game.state.players[6].isAlive, false);
   assert.equal(game.state.players[5].character, 'Imp');
 });
+
+test('players who invite each other always talk, and lost messages are logged', async () => {
+  const invites: Record<string, string> = { Alice: 'Bob', Bob: 'Alice', Charlie: 'Alice', Dave: 'Bob' };
+  for (let seed = 1; seed <= 10; seed++) {
+    const { backend, prompts } = scripted((player, { hint }) => {
+      if (hint.kind === 'night') return { target: hint.options.slice(0, hint.count) };
+      if (hint.kind === 'chat') return { target: invites[player] ? [invites[player]] : [], message: `from ${player}` };
+      if (hint.kind === 'nominate') return { Alice: { target: ['Dave'], conviction: 9 }, Eve: { target: ['Frank'], conviction: 2 } }[player] || {};
+      return {};
+    });
+    const game = newGame(backend, seeded(seed));
+    game.start(setup({ chatRounds: 1, maxNominations: 1 }));
+    await play(game, atHold('execution'));
+    const { log } = game.state;
+    assert.equal(log.filter(e => /are talking privately/.test(e.text)).length, 1, `seed ${seed}`);
+    assert.ok(log.some(e => /^(Alice and Bob|Bob and Alice) are talking/.test(e.text)));
+    const unheard = log.filter(e => e.kind === 'unheard');
+    assert.deepEqual(unheard.map(e => e.from).sort(), [idOf('Charlie'), idOf('Dave'), idOf('Eve')]);
+    const undelivered = (name: string) => prompts[name].some(prompt => prompt.includes('was not delivered'));
+    assert.deepEqual(NAMES.filter(name => prompts[name] && undelivered(name)), ['Charlie', 'Dave']);
+  }
+});

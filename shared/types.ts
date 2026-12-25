@@ -46,7 +46,7 @@ export interface Settings {
   turnLimit: number;
 }
 
-export type EntryKind = 'public' | 'system' | 'whisper' | 'storyteller' | 'note' | 'question' | 'night';
+export type EntryKind = 'public' | 'system' | 'whisper' | 'storyteller' | 'note' | 'question' | 'night' | 'unheard';
 
 export interface LogEntry {
   id: number;

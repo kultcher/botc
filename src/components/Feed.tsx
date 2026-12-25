@@ -7,7 +7,7 @@ const FILTERS: { label: string; kinds: EntryKind[] }[] = [
   { label: 'Public', kinds: ['public', 'system'] },
   { label: 'Private chats', kinds: ['whisper'] },
   { label: 'Notes to you', kinds: ['note'] },
-  { label: 'Storyteller', kinds: ['storyteller', 'night', 'question'] },
+  { label: 'Storyteller', kinds: ['storyteller', 'night', 'question', 'unheard'] },
 ];
 
 const STYLES: Record<EntryKind, string> = {
@@ -17,6 +17,7 @@ const STYLES: Record<EntryKind, string> = {
   storyteller: 'border-l-2 border-amber-500 pl-3 text-amber-100',
   night: 'border-l-2 border-indigo-500 pl-3 text-indigo-200',
   note: 'border-l-2 border-slate-700 pl-3 italic text-slate-400',
+  unheard: 'border-l-2 border-slate-700 pl-3 text-slate-400',
   question: 'border-l-2 border-amber-500 pl-3 text-amber-300',
 };
 
@@ -30,6 +31,7 @@ export function Entry({ entry, nameOf }: { entry: LogEntry; nameOf: (id: string)
     storyteller: speaker ? `${speaker} to you` : `You to ${listeners}`,
     night: `${speaker}, at night`,
     note: `${speaker}'s note to you`,
+    unheard: `${speaker}, not heard by anyone`,
     question: `${speaker} asks you`,
   };
   return (

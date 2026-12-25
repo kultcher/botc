@@ -367,10 +367,12 @@ export class Game {
           optional: true,
         }));
         const shots = this.shots(nominators.map(p => [p, step.answers![p.id]]));
-        const [best] = nominators
+        const [best, ...others] = nominators
           .map(p => ({ p, reply: step.answers![p.id], nominee: this.idsOf(step.answers![p.id].target)[0] }))
           .filter(entry => entry.nominee)
           .sort((a, b) => b.reply.conviction - a.reply.conviction);
+        others.forEach(({ p, reply, nominee }) => this.record('unheard', p.id, [],
+          `Wanted to nominate ${this.name(nominee)} (conviction ${reply.conviction}), but a stronger nomination was read out.${reply.message ? ` "${reply.message}"` : ''}`));
         if (!best) return [...shots, ...(shots.length ? [{ t: 'nominations', round: step.round + 1 } as Step] : [{ t: 'execution' } as Step])];
         return [...shots, {
           t: 'nominate', nominator: best.p.id, nominee: best.nominee, accusation: best.reply.message, round: step.round,
@@ -562,20 +564,34 @@ export class Game {
     });
   }
 
+  /** Matches invitations into chats. Players who invited each other always get to talk. */
   private pairUp(answers: Record<string, PlayerReply>): ChatPair[] {
     const pairs: ChatPair[] = [];
-    const taken = new Set<string>();
-    for (const id of this.speakingOrder()) {
-      const [guest] = this.idsOf(answers[id].target);
-      if (!guest) continue;
-      if (taken.has(id) || taken.has(guest) || !answers[id].message) {
-        if (answers[id].message) this.note(this.player(id), `Your private message to ${this.name(guest)} was not delivered, because one of you was already in another chat.`);
-        continue;
-      }
-      taken.add(id).add(guest);
+    const partner = new Map<string, string>();
+    const order = this.speakingOrder();
+    const guestOf = (id: string) => (answers[id].message ? this.idsOf(answers[id].target)[0] || '' : '');
+    const pair = (id: string, guest: string) => {
+      partner.set(id, guest).set(guest, id);
       pairs.push({ a: id, b: guest, messages: [] });
       this.announce(`${this.name(id)} and ${this.name(guest)} are talking privately.`);
       this.whisper(pairs[pairs.length - 1], id, answers[id].message);
+    };
+
+    for (const id of order) {
+      const guest = guestOf(id);
+      if (!guest || guestOf(guest) !== id || partner.has(id)) continue;
+      pair(id, guest);
+      this.note(this.player(guest), `You and ${this.name(id)} invited each other, so the chat opens with their message instead of yours.`);
+    }
+    for (const id of order) {
+      const guest = guestOf(id);
+      if (!guest || partner.get(id) === guest) continue;
+      if (!partner.has(id) && !partner.has(guest)) {
+        pair(id, guest);
+        continue;
+      }
+      this.note(this.player(id), `Your private message to ${this.name(guest)} was not delivered, because one of you was already in another chat.`);
+      this.record('unheard', id, [], `Private message to ${this.name(guest)}, not delivered: "${answers[id].message}"`);
     }
     return pairs;
   }

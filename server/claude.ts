@@ -30,9 +30,11 @@ export function findClaude(env = process.env, platform = process.platform, exist
  */
 export function playerEnv(env = process.env): NodeJS.ProcessEnv {
   const keep = new Set(['CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN']);
-  return Object.fromEntries(
-    Object.entries(env).filter(([name]) => keep.has(name) || !/^(ANTHROPIC_|CLAUDE)/i.test(name)),
-  );
+  return {
+    ...Object.fromEntries(Object.entries(env).filter(([name]) => keep.has(name) || !/^(ANTHROPIC_|CLAUDE)/i.test(name))),
+    // Leaves out the note about this computer and its folders. Not in the docs, so check it after Claude Code updates.
+    CLAUDE_CODE_DISABLE_ENVIRONMENT_INFO: '1',
+  };
 }
 
 export function claudeBackend(dataDir: string, command = findClaude(), env = playerEnv()): Backend {
@@ -56,6 +58,8 @@ export function claudeBackend(dataDir: string, command = findClaude(), env = pla
       '--tools', '',
       '--safe-mode',
       '--strict-mcp-config',
+      // Ignores personal settings such as the output style, which would otherwise be added to every prompt.
+      '--setting-sources', '',
       ...(sessionId ? ['--resume', sessionId] : ['--session-id', randomUUID()]),
     ];
 
