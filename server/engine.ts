@@ -361,11 +361,15 @@ export class Game {
         if (step.round > settings.maxNominations || !nominators.length || !options.length) return [{ t: 'execution' }];
         await this.askAll(step, nominators, () => ({
           kind: 'nominate',
-          request: `Nominations, round ${step.round}. To nominate, put the player's name in "target", your case to the town in "message", and how strongly you feel in "conviction". Only the strongest nomination is read out. Leave "target" empty to pass. ${this.blockSummary()}`,
+          request: `Nominations, round ${step.round}. To nominate, put the player's name in "target", your case to the town in "message", and how strongly you feel in "conviction". Only the strongest nomination is read out. To pass, leave "target" and "message" empty: nobody hears a message without a nomination. ${this.blockSummary()}`,
           options,
           count: 1,
           optional: true,
         }));
+        nominators.forEach(p => {
+          const reply = step.answers![p.id];
+          if (!reply.target.length) this.unheard(p, reply.message, 'because you did not nominate anyone');
+        });
         const shots = this.shots(nominators.map(p => [p, step.answers![p.id]]));
         const [best, ...others] = nominators
           .map(p => ({ p, reply: step.answers![p.id], nominee: this.idsOf(step.answers![p.id].target)[0] }))
@@ -436,9 +440,10 @@ export class Game {
           if (answers[voter.id] || (!voter.isAlive && !voter.hasGhostVote)) continue;
           const reply = await this.ask(voter, {
             kind: 'vote',
-            request: `Vote on executing ${nominee.name}. Put YES or NO in "vote".${voter.isAlive ? '' : ' Voting YES spends your one ghost vote.'}${voter.apparentCharacter === 'Butler' && voter.nightChoice[0] ? ` As the Butler, you may only vote YES if your master ${this.name(voter.nightChoice[0])} votes YES too.` : ''} ${this.blockSummary()}`,
+            request: `Vote on executing ${nominee.name}. Put YES or NO in "vote" and leave "message" empty, because only your vote is heard.${voter.id === state.nominatorsToday.at(-1) ? ' You made this nomination.' : ''}${voter.isAlive ? '' : ' Voting YES spends your one ghost vote.'}${voter.apparentCharacter === 'Butler' && voter.nightChoice[0] ? ` As the Butler, you may only vote YES if your master ${this.name(voter.nightChoice[0])} votes YES too.` : ''} ${this.blockSummary()}`,
           });
           answers[voter.id] = reply;
+          this.unheard(voter, reply.message, 'because only your vote is announced');
           if (reply.vote === 'YES' && !voter.isAlive) voter.hasGhostVote = false;
           this.announce(`${voter.name} votes ${reply.vote || 'NO'} on ${nominee.name}.`);
         }
@@ -736,6 +741,13 @@ export class Game {
   private announce(text: string) {
     this.state.players.forEach(p => p.inbox.push(`TOWN: ${text}`));
     this.record('system', '', [], text);
+  }
+
+  /** Something a player said when nobody could hear it. */
+  private unheard(player: Player, message: string, why: string) {
+    if (!message) return;
+    this.note(player, `Nobody heard your message, ${why}. You can say it in public comments.`);
+    this.record('unheard', player.id, [], `"${message}"`);
   }
 
   private say(speaker: Player, text: string) {

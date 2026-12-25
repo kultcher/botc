@@ -251,3 +251,19 @@ test('players who invite each other always talk, and lost messages are logged', 
     assert.deepEqual(NAMES.filter(name => prompts[name] && undelivered(name)), ['Charlie', 'Dave']);
   }
 });
+
+test('a message written while passing or voting is logged, and the player learns nobody heard it', async () => {
+  const { backend, prompts } = scripted((player, { hint }) => {
+    if (hint.kind === 'night') return { target: hint.options.slice(0, hint.count) };
+    if (hint.kind === 'nominate') return player === 'Alice' ? { target: ['Bob'], conviction: 5, message: 'case' } : player === 'Dave' ? { message: 'my pass' } : {};
+    if (hint.kind === 'vote') return { vote: 'NO', message: player === 'Eve' ? 'my vote' : '' };
+    return {};
+  });
+  const game = newGame(backend);
+  game.start(setup({ maxNominations: 1 }));
+  await play(game, atHold('execution'));
+  assert.deepEqual(game.state.log.filter(e => e.kind === 'unheard').map(e => [e.from, e.text]), [[idOf('Dave'), '"my pass"'], [idOf('Eve'), '"my vote"']]);
+  assert.ok(prompts.Dave.some(prompt => prompt.includes('because you did not nominate anyone')));
+  assert.ok(prompts.Alice.some(prompt => prompt.includes('You made this nomination')));
+  assert.ok(!prompts.Bob.some(prompt => prompt.includes('You made this nomination') || prompt.includes('my pass')));
+});
